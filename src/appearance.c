@@ -1,8 +1,9 @@
 /* Insert Coin - SETUP › APPEARANCE (ui/appearance.py): the colour of the
- * boxes, and on the 3DS how the top screen shows the picture and how bright
- * the screens are.
+ * boxes, how bright the Switch's screen is, and on the 3DS how the top screen
+ * shows the picture.
  *
- * (BRIGHTNESS: the 3DS's backlight, or the Switch's brightness slider.)
+ * (BRIGHTNESS: the Switch's brightness slider. Not on the 3DS, which keeps
+ * the console's own setting.)
  *
  * The box colour is a ready-made choice (CLASSIC, EMERALD, GRAPE...) or
  * CUSTOM, mixed with red/green/blue sliders: the top of each box's
@@ -177,6 +178,9 @@ static void display_toggle(void *a, int step, menu_item *it)
 
 #endif
 
+#ifndef IC_3DS
+/* not on the 3DS: its brightest level is only the console's own setting,
+ * so the 3DS simply keeps what HOME Menu's brightness is set to */
 static const char *const BRIGHT_NAME[6] = { "SYSTEM", "1", "2", "3", "4", "5 MAX" };
 static void bright_toggle(void *a, int step, menu_item *it)
 {
@@ -186,6 +190,7 @@ static void bright_toggle(void *a, int step, menu_item *it)
     plat_brightness(settings.brightness);
     it->right = BRIGHT_NAME[settings.brightness];
 }
+#endif
 
 static void refresh(screen *s)
 {
@@ -198,7 +203,9 @@ static void refresh(screen *s)
 #ifdef IC_3DS
     it[n++] = (menu_item){ "SCREEN", NULL, NULL, DISPLAY_NAME[settings.display], PAL_GOLD, display_toggle };
 #endif
+#ifndef IC_3DS
     it[n++] = (menu_item){ "BRIGHTNESS", NULL, NULL, BRIGHT_NAME[settings.brightness], PAL_GOLD, bright_toggle };
+#endif
     menu_set_items(s, it, n);
     menu_set_info(s, color_index() == NPRESET ? I_CUSTOM : I_PRESET, 2);
 }

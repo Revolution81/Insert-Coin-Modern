@@ -530,8 +530,8 @@ def test_console_bound():
           pv.Vault(data)._try_key(key, body2) is None)
 
 
-def test_pins_status_and_brightness():
-    print("SECURITY › PINS says what's on; SETUP › BRIGHTNESS")
+def test_pins_status_no_brightness():
+    print("SECURITY › PINS says what's on; no BRIGHTNESS on the 3DS")
     import json
     s = ts.new_restored("1111")
     ts.menu(s, "SETUP")
@@ -558,15 +558,11 @@ def test_pins_status_and_brightness():
     s.press("B")
     s.cmd("frames 2")
     ts.menu(s, "APPEARANCE")
-    s.press("DOWN")
-    s.press("DOWN")
-    check("APPEARANCE has BRIGHTNESS (SYSTEM)", s.has("BRIGHTNESS") and s.has("SYSTEM"), s.texts())
-    s.press("RIGHT")
-    s.press("RIGHT")
-    check("< > sets it: 2", s.has("2"), s.texts())
-    data = s.data
+    for _ in range(3):
+        s.press("DOWN")
+    check("APPEARANCE has no BRIGHTNESS on the 3DS (the console's own setting is used)",
+          s.has("SCREEN") and not s.has("BRIGHTNESS"), s.texts())
     s.close()
-    check("saved", json.load(open(os.path.join(data, "settings.json"))).get("brightness") == 2)
 
 
 def test_two_cores():
@@ -735,7 +731,7 @@ SWITCH_TESTS = ("test_menus_and_keyboard", "test_dice_only_and_quiz_miss", "test
 if __name__ == "__main__":
     tests = [test_layout, test_3d, test_camera_seed, test_top_qr, test_scan_payment_request, test_scan_address_tab,
              test_scan_psbt_bbqr_and_ur, test_scan_tx_offline, test_scan_seedqr, test_vault_too_big, test_console_bound,
-             test_pins_status_and_brightness, test_two_cores,
+             test_pins_status_no_brightness, test_two_cores,
              test_new_bits, test_switch_tie]
     only = sys.argv[1:]
     if not only or "switch" in only:
