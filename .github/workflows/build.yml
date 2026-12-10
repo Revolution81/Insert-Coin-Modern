@@ -1,5 +1,6 @@
 # Builds the Switch .nro, the 3DS .3dsx and the 3DS .cia on every push.
-# On a version tag (v0.7.9 ...) it also makes a DRAFT release with them:
+# On a version tag (v0.7.9 ...), or from Actions › build › Run workflow with
+# a version typed in, it also makes a DRAFT release with them:
 # nothing is published until you publish it, and you sign the files on your
 # own PC first (the signing key never comes here).
 name: build
@@ -10,6 +11,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Make a draft release of this version (e.g. 0.7.9); leave empty to only build"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -50,20 +56,28 @@ jobs:
             build/InsertCoin.cia
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
     needs: [switch, ctr]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
       - name: name the files by version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          v="${GITHUB_REF_NAME#v}"
+          v="$INPUT_VERSION"
+          [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
+          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "not a version: $v"; exit 1; }
+          echo "VERSION=$v" >> "$GITHUB_ENV"
           mv switch/InsertCoin.nro "InsertCoin-switch-v$v.nro"
           mv 3ds/InsertCoin.3dsx "InsertCoin-3ds-v$v.3dsx"
           mv 3ds/InsertCoin.cia "InsertCoin-3ds-v$v.cia"
       - uses: softprops/action-gh-release@v2
         with:
           draft: true
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: Insert Coin for Switch and 3DS v${{ env.VERSION }}
           files: |
             InsertCoin-switch-*.nro
             InsertCoin-3ds-*.3dsx
