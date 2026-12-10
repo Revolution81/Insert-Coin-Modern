@@ -1,9 +1,16 @@
-# Insert Coin for consoles: the shared core
+# Insert Coin Modern: the shared core
 
 The code the **Switch** and **3DS** editions of Insert Coin share: the
 wallet, the screens, the vault, the signer, the network code, the sounds,
-the PC simulator and the tests. The Cardputer Zero app
-([Insert-Coin](https://github.com/Revolution81/Insert-Coin)), rewritten in C.
+the PC simulator and the tests. The Cardputer Zero app, rewritten in C.
+
+Insert Coin comes in three families, each made for its hardware:
+
+| Family | Repo | What it is |
+|---|---|---|
+| Cardputer Zero (the original) | [Insert-Coin](https://github.com/Revolution81/Insert-Coin) | The full wallet, with a secure chip |
+| **Modern consoles** | **this repo** + Insert-Coin-Switch + Insert-Coin-3DS | The full wallet in C: vault, online mode, PSBT signing |
+| Retro consoles | [Insert-Coin-Retro](https://github.com/Revolution81/Insert-Coin-Retro) | Stateless wallets: NES, SNES, Genesis, Game Boy/Color, GBA |
 
 The editions themselves are built and released from their own repos, which
 have this one as a submodule in `engine/`:
