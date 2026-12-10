@@ -1,0 +1,4 @@
+build/
+simdata/
+__pycache__/
+*.pyc
