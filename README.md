@@ -13,6 +13,11 @@ have this one as a submodule in `engine/`:
 | [Insert-Coin-Switch](https://github.com/Revolution81/Insert-Coin-Switch) | `InsertCoin.nro` (Homebrew Menu) | `src/plat_nx.c` (libnx) |
 | [Insert-Coin-3DS](https://github.com/Revolution81/Insert-Coin-3DS) | `InsertCoin.3dsx` + `InsertCoin.cia` | `src/plat_3ds.c` (libctru) |
 
+<table><tr>
+<td align="center"><img src="docs/switch-home.png" width="380" alt="Switch edition"><br><sub>Switch edition</sub></td>
+<td align="center"><img src="docs/3ds-home.png" width="230" alt="3DS edition"><br><sub>3DS edition (both screens)</sub></td>
+</tr></table>
+
 A change here reaches both editions when their repos move `engine/` to it
 (`git -C engine pull && git add engine`), so they stay alike. What differs
 by console is decided in `src/plat.h` (`IC_SWITCH` / `IC_3DS`), and the
