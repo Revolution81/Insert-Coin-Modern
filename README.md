@@ -133,3 +133,17 @@ third_party/    Argon2 (CC0), Mbed TLS (Apache 2.0), cJSON (MIT), QR Code genera
 Part of Insert Coin: the same licence as the Cardputer app (PolyForm Strict
 1.0.0 with its extra permissions). Fonts: SIL Open Font License 1.1.
 Third-party libraries keep their own licences (in `third_party/`).
+
+## Donate
+
+Insert Coin is free and made by one person. If it's useful to you, a
+donation helps pay for the work, test devices and an outside security audit.
+Bitcoin only, on-chain:
+
+<p>
+  <img src="docs/donate.svg" width="160" alt="QR code of the donation address">
+</p>
+
+```
+bc1qca69hxsnkwtqn7j9wmjeyg5tutwx38rdwfzx8k
+```
