@@ -1,84 +1,20 @@
-# Builds the Switch .nro, the 3DS .3dsx and the 3DS .cia on every push.
-# On a version tag (v0.7.9 ...), or from Actions › build › Run workflow with
-# a version typed in, it also makes a DRAFT release with them:
-# nothing is published until you publish it, and you sign the files on your
-# own PC first (the signing key never comes here).
+# The shared core: builds the PC simulators (both layouts) and the test
+# tools on every push. The consoles' apps are built in Insert-Coin-Switch
+# and Insert-Coin-3DS.
 name: build
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Make a draft release of this version (e.g. 0.7.9); leave empty to only build"
-        required: false
-        default: ""
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  switch:
+  sim:
     runs-on: ubuntu-latest
-    container: devkitpro/devkita64:latest
     steps:
       - uses: actions/checkout@v4
-      - run: make -j"$(nproc)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: switch
-          path: build/InsertCoin.nro
-
-  ctr:
-    runs-on: ubuntu-latest
-    container: devkitpro/devkitarm:latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: makerom and bannertool (built from their sources, pinned)
-        run: |
-          apt-get update && apt-get install -y --no-install-recommends cmake g++ make git ca-certificates
-          git clone --depth 1 --branch makerom-v0.19.0 https://github.com/3DSGuy/Project_CTR.git /tmp/ctr
-          make -C /tmp/ctr/makerom deps && make -C /tmp/ctr/makerom program
-          git clone --depth 1 --branch 1.2.3 https://github.com/carstene1ns/3ds-bannertool.git /tmp/bt
-          cmake -S /tmp/bt -B /tmp/bt/b -DCMAKE_BUILD_TYPE=Release && cmake --build /tmp/bt/b -j"$(nproc)"
-          echo "MAKEROM=$(find /tmp/ctr/makerom -name makerom -type f -perm -u+x | head -1)" >> "$GITHUB_ENV"
-          echo "BANNERTOOL=$(find /tmp/bt/b -name bannertool -type f -perm -u+x | head -1)" >> "$GITHUB_ENV"
-      - run: make -j"$(nproc)" 3ds
-      - run: make cia MAKEROM="$MAKEROM" BANNERTOOL="$BANNERTOOL"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 3ds
-          path: |
-            build/InsertCoin.3dsx
-            build/InsertCoin.cia
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
-    needs: [switch, ctr]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-      - name: name the files by version
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          v="$INPUT_VERSION"
-          [ -n "$v" ] || v="${GITHUB_REF_NAME#v}"
-          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "not a version: $v"; exit 1; }
-          echo "VERSION=$v" >> "$GITHUB_ENV"
-          mv switch/InsertCoin.nro "InsertCoin-switch-v$v.nro"
-          mv 3ds/InsertCoin.3dsx "InsertCoin-3ds-v$v.3dsx"
-          mv 3ds/InsertCoin.cia "InsertCoin-3ds-v$v.cia"
-      - uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          tag_name: v${{ env.VERSION }}
-          target_commitish: ${{ github.sha }}
-          name: Insert Coin for Switch and 3DS v${{ env.VERSION }}
-          files: |
-            InsertCoin-switch-*.nro
-            InsertCoin-3ds-*.3dsx
-            InsertCoin-3ds-*.cia
+      - run: make -j"$(nproc)" sim sim3ds

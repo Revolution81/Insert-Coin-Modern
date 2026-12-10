@@ -203,8 +203,9 @@ def main():
 
 
 
-def make_icon(out=ROOT / "icon.jpg"):
+def make_icon(out=ROOT / "build" / "icon.jpg"):
     """256x256 Homebrew Menu icon: the middle of the Cardputer's title screen"""
+    # (the Switch edition keeps it as icon.jpg in Insert-Coin-Switch)
     title = ti.draw(1, now=9 * ti.SPIN_S + 0.001)          # the coin facing us
     part = title.crop((32, 4, 288, 156))                    # 256x152: logo, RUNNING BITCOIN, hills
     icon = Image.new("RGB", (256, 256), title.getpixel((40, 4)))
