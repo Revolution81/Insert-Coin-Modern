@@ -6,14 +6,14 @@
  * the filling, so vaults are unchanged and still open everywhere.
  *
  * At each sync point the platform starts its helpers (plat_workers_run:
- * the 3DS's second core, a New 3DS's third, the Switch's cores 1 and 2),
+ * a New 3DS's third core, the Switch's cores 1 and 2; an old 3DS has none),
  * and they and this thread take lanes off a shared counter until none are
  * left.
  *
  * A lane can't be split, so a helper much slower than this thread makes
  * everything wait for it at each sync point: slower than one core alone.
- * That happens on an old 3DS, whose second core belongs to the system and
- * lends an app only part of its time. So:
+ * (That was an old 3DS's second core, which belongs to the system and lends
+ * an app only part of its time; it's no longer used.) So:
  *   - first a 20 ms race: this thread and the helpers run the same sums,
  *     and helpers that manage under 45% of this thread's speed aren't used
  *     (for the rest of this power-on: the race is only run once);
